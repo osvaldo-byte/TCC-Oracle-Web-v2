@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CEDSIF • Dashboard</title>
+
+  <!-- Bootstrap & FontAwesome -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --brand-orange:#ff7300;--brand-dark:#1e1e2d;--muted:#9da0a9;--sidebar-width:260px;--radius-lg:.75rem;
+      --success:#28a745;--danger:#dc3545;
+    }
+
+    body{
+      font-family:"Inter",sans-serif;
+      background:#f5f6f8;
+      margin:0;
+      display:flex;
+      flex-direction:row;
+      min-height:100vh;
+    }
+
+    /* Sidebar */
+    .sidebar{
+      width:var(--sidebar-width);
+      min-height:100vh;
+      background:#fff;
+      border-right:1px solid #e9ecef;
+      padding:1.5rem 1rem;
+      position:fixed;
+      top:0; left:0; z-index:1000;
+      transition: all 0.3s;
+    }
+    .sidebar .logo{display:flex;align-items:center;justify-content:center;margin-bottom:2rem;}
+    .sidebar .logo img{height:90px;object-fit:contain;}
+    .sidebar .nav-link{
+      color:var(--brand-dark);
+      padding:.6rem .75rem;
+      border-radius:var(--radius-lg);
+      display:flex;
+      align-items:center;
+      gap:.75rem;
+      margin-bottom:.25rem;
+      text-decoration:none;
+      font-weight:500;
+      cursor:pointer;
+      transition:background .15s;
+    }
+    .sidebar .nav-link i{font-size:1.3rem;width:28px;text-align:center;}
+    .sidebar .nav-link:hover,.sidebar .nav-link.active{background:var(--brand-orange);color:#fff;}
+    .sidebar .nav-link.text-danger{margin-top:2rem;}
+
+    /* Conteúdo principal */
+    .main-content{
+      flex:1;
+      margin-left:var(--sidebar-width);
+      padding:2rem;
+      width:calc(100% - var(--sidebar-width));
+      overflow-x:hidden;
+      transition: all 0.3s;
+      display:flex;
+      flex-direction:column;
+      justify-content:flex-start;
+      align-items:center;
+      min-height:100vh;
+    }
+
+    .main-content.login-active{
+      justify-content:center;
+    }
+
+    .topbar{
+      display:flex;
+      justify-content:flex-start;
+      align-items:center;
+      margin-bottom:2rem;
+      width:100%;
+    }
+
+    .hamburger-btn{
+      display:none;
+      font-size:1.3rem;
+      cursor:pointer;
+      margin-right:1rem;
+      background:none;
+      border:none;
+    }
+
+    /* Página de login Oracle */
+    .oracle-login-container{
+        width:100%;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        flex-direction:column;
+    }
+    .login-card{background:#fff;border:1px solid #dee2e6;border-radius:var(--radius-lg);padding:2rem 1.8rem;box-shadow:0 0.5rem 1rem rgba(0,0,0,.1);max-width:380px;width:100%;margin-bottom:0;}
+    .login-card h1{font-size:1.5rem;text-align:center;margin-bottom:1rem;font-weight:600;color:#111;}
+    .form-control{background:#f8f9fa;border:1px solid #ced4da;color:#333;padding:0.65rem 0.9rem;border-radius:0.5rem;transition:all .3s;font-size:0.95rem;}
+    .form-control:focus{background:#fff;border-color:var(--brand-orange);box-shadow:0 0 0 .15rem rgba(255,115,0,.25);transform:translateY(-1px);}
+    .btn-primary{background:var(--brand-orange);border:none;font-weight:600;padding:0.65rem 1.3rem;border-radius:0.5rem;transition:all .3s;}
+    .btn-primary:hover{background:#e26900;transform:translateY(-2px);box-shadow:0 0.5rem 1rem rgba(255,115,0,.3);}
+    .oracle-logo{height:60px;margin-bottom:0.8rem;filter:drop-shadow(0 4px 8px rgba(0,0,0,.1));}
+    .connection-status{border-radius:0.5rem;margin-bottom:1rem;padding:0.65rem;border:none;font-weight:500;font-size:0.9rem;}
+    .status-success{background:rgba(40,167,69,.1);color:var(--success);border:1px solid rgba(40,167,69,.3);}
+    .status-danger{background:rgba(220,53,69,.1);color:var(--danger);border:1px solid rgba(220,53,69,.3);}
+    .login-footer{
+      position:fixed;
+      bottom:20px;
+      left:var(--sidebar-width);
+      right:0;
+      text-align:center;
+      font-size:.85rem;
+      color:#6c757d;
+      line-height:1.4;
+      padding:0 2rem;
+    }
+
+    /* Alertas */
+    #liveAlertPlaceholder{position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:1080;max-width:420px;width:calc(100% - 40px);}
+    .alert-animated{animation:slideInDown .3s ease-out;}
+    @keyframes slideInDown{from{transform:translateY(-100%);opacity:0;}to{transform:translateY(0);opacity:1;}}
+
+    /* Ajuste de páginas carregadas para caber no dashboard */
+    #conteudo {
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+      padding: 0 1rem;
+      overflow-x: auto; /* rolagem horizontal se necessário */
+    }
+    #conteudo > * {
+      box-sizing: border-box;
+      max-width: 100%;
+    }
+    #conteudo table, #conteudo .table-responsive, #conteudo .card, #conteudo .container {
+      width: 100%;
+      max-width: 100%;
+    }
+
+    /* Responsividade Sidebar */
+    @media (max-width: 992px) {
+      .sidebar{
+        position:fixed;
+        left:-300px;
+        top:0;
+        z-index:1050;
+      }
+      .sidebar.active{left:0;}
+      .main-content{margin-left:0;width:100%;}
+      .hamburger-btn{display:inline-block;}
+    }
+  </style>
+</head>
+<body>
+  <!-- Alertas -->
+  <div id="liveAlertPlaceholder"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="logo"><img src="{{ url_for('static', filename='CEDSIF-IP.png') }}" alt="Logo CEDSIF"></div>
+    <nav id="menuLinks" class="nav flex-column">
+      <a data-page="oracle" class="nav-link active"><i class="fa-solid fa-right-to-bracket"></i> Login</a>
+      <a data-page="tentativas_acesso" class="nav-link"><i class="fa-solid fa-shield-halved"></i> Tentativas de Acesso</a>
+      <a data-page="consultas_frequentes_melhorado" class="nav-link"><i class="fa-solid fa-chart-column"></i> Consultas Frequentes</a>
+      <a data-page="usuarios_e_privilegios" class="nav-link"><i class="fa-solid fa-users-gear"></i> Usuários &amp; Privilégios</a>
+      <a data-page="analise_logs" class="nav-link"><i class="fa-solid fa-database"></i> Ler Redo Log</a>
+      <a data-page="ajuda" class="nav-link"><i class="fa-regular fa-circle-question"></i> Ajuda</a>
+      <a id="btnSidebarSair" class="nav-link text-danger"><i class="fa-solid fa-power-off"></i> Sair</a>
+    </nav>
+  </aside>
+
+  <!-- Conteúdo principal -->
+  <main class="main-content">
+    <div class="topbar">
+      <button class="hamburger-btn"><i class="fa-solid fa-bars"></i></button>
+    </div>
+    <div id="conteudo" class="p-2"></div>
+  </main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const $  = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+
+const menu=$('#menuLinks'),conteudo=$('#conteudo');
+const sidebar=$('.sidebar');
+const hamburger=$('.hamburger-btn');
+const sidebarSair=$('#btnSidebarSair');
+const mainContent=$('.main-content');
+let isLogged=false;
+
+/* ------- toast ------- */
+function toast(msg,type='success',time=5000){
+  const ph=$('#liveAlertPlaceholder');
+  const div=document.createElement('div');
+  div.innerHTML=`
+    <div class="alert alert-${type} alert-dismissible fade show alert-animated" role="alert">
+      ${msg}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>`;
+  ph.append(div); setTimeout(()=>div.querySelector('.btn-close').click(),time);
+}
+
+/* ------- logout ------- */
+function appLogout(){
+  isLogged=false; toast('Sessão encerrada!','info');
+  fetch('/logout',{credentials:'same-origin'}).finally(()=>{window.location.href='/';});
+}
+
+/* ------- toggle sidebar mobile ------- */
+hamburger.addEventListener('click',()=> sidebar.classList.toggle('active'));
+
+/* ------- Login Oracle ------- */
+function renderOracleForm(){
+  mainContent.classList.add('login-active');
+  conteudo.innerHTML=`
+    <div class="oracle-login-container">
+      <form id="oracleLoginForm" class="login-card">
+        <div class="text-center mb-4">
+          <img src="https://logos-world.net/wp-content/uploads/2020/09/Oracle-Logo.png" class="oracle-logo" alt="Oracle Logo">
+        </div>
+        <h1>Login Oracle</h1>
+        <div id="connectionStatus" class="connection-status" style="display:none;"></div>
+        <div class="mb-3"><label class="form-label"><i class="fa-solid fa-user me-1"></i>Usuário Oracle</label>
+          <input name="user" class="form-control" required></div>
+        <div class="mb-3"><label class="form-label"><i class="fa-solid fa-server me-1"></i>Host/IP</label>
+          <input name="host" class="form-control" required></div>
+        <div class="mb-3"><label class="form-label"><i class="fa-solid fa-lock me-1"></i>Senha</label>
+          <input name="senha" type="password" class="form-control" required></div>
+        <button class="btn btn-primary w-100" id="btnLogin"><i class="fa-solid fa-right-to-bracket me-2"></i>Conectar</button>
+      </form>
+      <div class="login-footer">CENTRO DE DESENVOLVIMENTO DE SISTEMAS DE INFORMAÇÃO DE FINANÇAS, INSTITUIÇÃO PUBLICA (CEDSIF,IP)</div>
+    </div>`;
+  oracleFormEvents();
+}
+
+/* Funções de tradução e autenticação permanecem iguais */
+function translateErrorMessage(errorMsg) {
+  const errorTranslations = {
+    'Usuário ou senha inválidos': 'Credenciais incorretas. Verifique seu usuário e senha.',
+    'Não foi possível se conectar ao listener do Oracle': 'Servidor Oracle não encontrado. Verifique o endereço IP/host.',
+    'Tempo de conexão excedido': 'Servidor demorou muito para responder. Tente novamente.',
+    'O usuário SYS requer conexão com privilégios SYSDBA': 'Usuário SYS precisa de privilégios especiais de administrador.',
+    'Ocorreu um erro ao conectar com o banco de dados': 'Erro de conexão com o banco de dados.'
+  };
+  for (const [pattern, translation] of Object.entries(errorTranslations)) {
+    if (errorMsg.includes(pattern)) return translation;
+  }
+  if (errorMsg.includes('ORA-01017')) return 'Usuário ou senha inválidos. Verifique suas credenciais.';
+  if (errorMsg.includes('ORA-12541')) return 'Não foi possível conectar ao servidor Oracle. Verifique o host/IP.';
+  if (errorMsg.includes('ORA-12170')) return 'Tempo limite de conexão excedido. Servidor pode estar offline.';
+  if (errorMsg.includes('ORA-28009')) return 'Usuário SYS requer privilégios de administrador (SYSDBA).';
+  if (errorMsg.includes('ORA-')) return 'Erro no banco de dados Oracle. Verifique suas configurações.';
+  return 'Não foi possível conectar ao Oracle. Verifique suas credenciais e configurações.';
+}
+
+async function authenticateOracle(fd){
+  const res=await fetch('/acessoDb',{method:'POST',body:fd,credentials:'same-origin'});
+  if(!res.ok) throw new Error('Erro na requisição HTTP');
+  const html=await res.text();
+  if(html.includes('Usuário ou senha inválidos') || html.includes('ORA-')){
+    const tmp=document.createElement('div'); tmp.innerHTML=html;
+    const errorMsg = tmp.textContent || tmp.innerText || 'Erro desconhecido';
+    throw new Error(translateErrorMessage(errorMsg.trim()));
+  }
+  if(html.includes('Login bem-sucedido')){
+    return { user: fd.get('user'), host: fd.get('host'), success: true };
+  }
+  throw new Error('Resposta inesperada do servidor');
+}
+
+function oracleFormEvents(){
+  const form=$('#oracleLoginForm'),btn=$('#btnLogin');
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();
+    btn.disabled=true; btn.innerHTML='<span class="spinner-border spinner-border-sm me-2"></span>Conectando…';
+    const statusDiv = $('#connectionStatus'); statusDiv.style.display='none';
+    try{
+      const result = await authenticateOracle(new FormData(form));
+      if(result.success){
+        isLogged = true;
+        toast(`Conectado em ${result.host} como ${result.user}`, 'success', 6000);
+        statusDiv.style.display='block';
+        statusDiv.className='connection-status status-success';
+        statusDiv.innerHTML='<i class="fa-solid fa-check-circle me-2"></i>Conectado com sucesso!';
+        mainContent.classList.remove('login-active');
+      }
+    }catch(err){
+      isLogged = false;
+      const friendlyError = translateErrorMessage(err.message);
+      toast(friendlyError, 'danger', 8000);
+      statusDiv.style.display='block';
+      statusDiv.className='connection-status status-danger';
+      statusDiv.innerHTML='<i class="fa-solid fa-times-circle me-2"></i>' + friendlyError;
+    }finally{
+      btn.disabled=false;
+      btn.innerHTML='<i class="fa-solid fa-right-to-bracket me-2"></i>Conectar';
+    }
+  });
+}
+
+/* ------- navegação SPA ------- */
+function setActive(link){$$('#menuLinks .nav-link').forEach(a=>a.classList.remove('active'));link.classList.add('active');}
+async function loadPage(page,linkEl){
+  if(page==='oracle'){renderOracleForm();setActive(linkEl);return;}
+  if(page==='ajuda'){
+    try{const res=await fetch('/ajuda',{headers:{'X-Requested-With':'XMLHttpRequest'},credentials:'same-origin'});
+      if(!res.ok) throw 0; conteudo.innerHTML=await res.text();setActive(linkEl);
+    }catch{conteudo.innerHTML='<div class="alert alert-danger">Não foi possível carregar a página de ajuda.</div>';} return;}
+  if(!isLogged){toast('Você precisa fazer login no Oracle primeiro!','warning');renderOracleForm();setActive($('[data-page="oracle"]'));return;}
+  try{
+    const res=await fetch('/'+page,{headers:{'X-Requested-With':'XMLHttpRequest'},credentials:'same-origin'});
+    if(!res.ok) throw 0; conteudo.innerHTML=await res.text();setActive(linkEl);
+  }catch{conteudo.innerHTML='<div class="alert alert-danger">Não foi possível carregar a página.</div>';}
+}
+
+/* ------- eventos ------- */
+menu.addEventListener('click',e=>{
+  const link=e.target.closest('.nav-link');if(!link)return;e.preventDefault();
+  loadPage(link.dataset.page,link);
+});
+
+/* logout click */
+sidebarSair.addEventListener('click',appLogout);
+
+document.addEventListener('DOMContentLoaded',()=>renderOracleForm());
+</script>
+</body>
+</html>

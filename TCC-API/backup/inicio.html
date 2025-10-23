@@ -1,0 +1,127 @@
+<!-- templates/inicio.html -->
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-12">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-5 text-center">
+          <div class="mb-4">
+            <img src="{{ url_for('static', filename='CEDSIF-IP.png') }}" alt="Logo CEDSIF" style="max-height: 120px;">
+          </div>
+
+          <h2 class="text-primary mb-3">
+            <i class="fa-solid fa-shield-halved text-warning"></i>
+            Sistema de Auditoria Oracle
+          </h2>
+
+          <p class="lead text-muted mb-4">
+            Bem-vindo ao Centro de Desenvolvimento de Sistemas de Informação Fiscal
+          </p>
+
+          <div class="row g-4 mt-4">
+            <div class="col-md-4">
+              <div class="card h-100 border-primary">
+                <div class="card-body text-center">
+                  <i class="fa-solid fa-right-to-bracket fa-3x text-primary mb-3"></i>
+                  <h5 class="card-title">Conectar ao Oracle</h5>
+                  <p class="card-text text-muted">
+                    Faça login no banco de dados Oracle para acessar as funcionalidades de auditoria
+                  </p>
+                  <button class="btn btn-primary" onclick="loadPage('/oracle', document.querySelector('[data-page=\'/oracle\']'))">
+                    <i class="fa-solid fa-database"></i> Conectar
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <div class="card h-100 border-info">
+                <div class="card-body text-center">
+                  <i class="fa-solid fa-chart-column fa-3x text-info mb-3"></i>
+                  <h5 class="card-title">Monitoramento</h5>
+                  <p class="card-text text-muted">
+                    Visualize estatísticas de acesso, consultas frequentes e atividades do sistema
+                  </p>
+                  <button class="btn btn-info text-white" onclick="loadPage('/consultas_frequentes', document.querySelector('[data-page=\'/consultas_frequentes\']'))">
+                    <i class="fa-solid fa-eye"></i> Visualizar
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <div class="card h-100 border-success">
+                <div class="card-body text-center">
+                  <i class="fa-solid fa-users-gear fa-3x text-success mb-3"></i>
+                  <h5 class="card-title">Gestão de Usuários</h5>
+                  <p class="card-text text-muted">
+                    Gerencie usuários, privilégios e permissões do sistema Oracle
+                  </p>
+                  <button class="btn btn-success" onclick="loadPage('/usuarios_e_privilegios', document.querySelector('[data-page=\'/usuarios_e_privilegios\']'))">
+                    <i class="fa-solid fa-users"></i> Gerenciar
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-4 mt-2">
+            <div class="col-md-6">
+              <div class="card border-warning">
+                <div class="card-body">
+                  <h6 class="card-title">
+                    <i class="fa-solid fa-shield-halved text-warning"></i>
+                    Segurança
+                  </h6>
+                  <p class="card-text small text-muted mb-2">
+                    Monitore tentativas de acesso e mantenha a segurança do seu banco de dados Oracle
+                  </p>
+                  <small class="text-warning">
+                    <i class="fa-solid fa-info-circle"></i>
+                    Sempre use conexões seguras e credenciais adequadas
+                  </small>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="card border-secondary">
+                <div class="card-body">
+                  <h6 class="card-title">
+                    <i class="fa-solid fa-database text-secondary"></i>
+                    Auditoria
+                  </h6>
+                  <p class="card-text small text-muted mb-2">
+                    Analise logs de redo, acompanhe mudanças e mantenha trilhas de auditoria completas
+                  </p>
+                  <small class="text-secondary">
+                    <i class="fa-solid fa-clock"></i>
+                    Logs são atualizados em tempo real
+                  </small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.card {
+  transition: transform 0.2s ease-in-out;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+}
+
+.btn {
+  transition: all 0.2s ease-in-out;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+</style>

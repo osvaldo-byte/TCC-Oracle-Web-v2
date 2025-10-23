@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Usuários & Privilégios</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h2 {
+            color: #333;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+        }
+
+        /* Estilos dos Filtros */
+        .filter-section {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #dee2e6;
+        }
+        .filter-header {
+            font-weight: bold;
+            color: #495057;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+        .filter-row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+            align-items: end;
+        }
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            min-width: 150px;
+        }
+        .filter-group label {
+            font-weight: bold;
+            color: #6c757d;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+        }
+        .filter-group input, .filter-group select {
+            padding: 8px 12px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: background-color 0.2s;
+        }
+        .btn-primary {
+            background-color: #007bff;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #0056b3;
+        }
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background-color: #545b62;
+        }
+        .btn-success {
+            background-color: #28a745;
+            color: white;
+        }
+        .btn-success:hover {
+            background-color: #1e7e34;
+        }
+        .btn-info {
+            background-color: #17a2b8;
+            color: white;
+        }
+        .btn-info:hover {
+            background-color: #117a8b;
+        }
+        .btn-warning {
+            background-color: #ffc107;
+            color: #212529;
+        }
+        .btn-warning:hover {
+            background-color: #d39e00;
+        }
+
+        /* Seção de Relatórios */
+        .report-section {
+            background-color: #e9f7fe;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #17a2b8;
+            margin-top: 15px;
+        }
+        .report-header {
+            font-weight: bold;
+            color: #0c5460;
+            margin-bottom: 10px;
+        }
+        .report-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .stats-summary {
+            background-color: #e9ecef;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .stats-item {
+            display: inline-block;
+            margin-right: 20px;
+            font-weight: bold;
+        }
+        .usuario-card {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            padding: 15px;
+        }
+        .usuario-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .usuario-name {
+            font-weight: bold;
+            font-size: 1.2em;
+            color: #333;
+        }
+        .user-type-badge {
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        .user-system { background-color: #e3f2fd; color: #1976d2; }
+        .user-custom { background-color: #e8f5e8; color: #2e7d32; }
+        .user-common { background-color: #fff3e0; color: #f57c00; }
+
+        .usuario-info {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        .info-item {
+            background-color: white;
+            padding: 8px 12px;
+            border-radius: 4px;
+            border: 1px solid #e9ecef;
+            min-width: 120px;
+        }
+        .info-label {
+            font-weight: bold;
+            color: #6c757d;
+            font-size: 0.9em;
+        }
+        .info-value {
+            color: #333;
+            margin-top: 2px;
+        }
+        .status-OPEN { color: #28a745; font-weight: bold; }
+        .status-LOCKED { color: #dc3545; font-weight: bold; }
+        .status-EXPIRED { color: #fd7e14; font-weight: bold; }
+
+        .privilegios-section {
+            margin-top: 15px;
+        }
+        .privilegios-header {
+            font-weight: bold;
+            color: #495057;
+            margin-bottom: 10px;
+        }
+        .privilegios-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 5px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+        .privilegio-item {
+            background-color: #e3f2fd;
+            padding: 5px 10px;
+            border-radius: 4px;
+            border-left: 3px solid #2196f3;
+            font-size: 0.9em;
+        }
+        .privilegio-item.role {
+            background-color: #f3e5f5;
+            border-left-color: #9c27b0;
+        }
+        .privilegio-item.table {
+            background-color: #e8f5e8;
+            border-left-color: #4caf50;
+        }
+        .privilegio-item.sys {
+            background-color: #fff3e0;
+            border-left-color: #ff9800;
+        }
+        .no-privilegios {
+            color: #6c757d;
+            font-style: italic;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+            border-left: 3px solid #ffc107;
+        }
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+            font-size: 16px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+        }
+        .collapse-toggle {
+            cursor: pointer;
+            color: #007bff;
+            font-size: 0.9em;
+            text-decoration: underline;
+        }
+        .collapse-toggle:hover {
+            color: #0056b3;
+        }
+        .privilegios-content {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .privilegios-content.collapsed {
+            max-height: 100px;
+        }
+        .password-date {
+            color: #6c757d;
+        }
+        .password-date.warning {
+            color: #fd7e14;
+            font-weight: bold;
+        }
+        .password-date.alert {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        /* Loading indicator */
+        .loading {
+            display: none;
+            color: #6c757d;
+            font-style: italic;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .filter-row {
+                flex-direction: column;
+            }
+            .filter-group {
+                min-width: 100%;
+            }
+            .filter-buttons {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>Usuários & Privilégios</h2>
+
+    <!-- Seção de Filtros -->
+    <div class="filter-section">
+        <div class="filter-header">🔍 Filtros de Busca</div>
+        <form method="POST" action="{{ url_for('usuarios_e_privilegios') }}" id="filterForm">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label for="filtro_usuario">Nome do Usuário</label>
+                    <input type="text" id="filtro_usuario" name="filtro_usuario"
+                           value="{{ filtro_usuario or '' }}" placeholder="Digite o nome...">
+                </div>
+                <div class="filter-group">
+                    <label for="filtro_status">Status da Conta</label>
+                    <select id="filtro_status" name="filtro_status">
+                        <option value="">Todos os Status</option>
+                        <option value="OPEN" {{ 'selected' if filtro_status == 'OPEN' else '' }}>OPEN</option>
+                        <option value="LOCKED" {{ 'selected' if filtro_status == 'LOCKED' else '' }}>LOCKED</option>
+                        <option value="EXPIRED" {{ 'selected' if filtro_status == 'EXPIRED' else '' }}>EXPIRED</option>
+                        <option value="EXPIRED(GRACE)" {{ 'selected' if filtro_status == 'EXPIRED(GRACE)' else '' }}>EXPIRED(GRACE)</option>
+                    </select>
+                </div>
+                <div class="filter-buttons">
+                    <button type="submit" class="btn btn-primary">
+                        🔍 Buscar
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="clearFilters()">
+                        🗑️ Limpar Filtros
+                    </button>
+                    <span class="loading" id="loadingIndicator">Carregando...</span>
+                </div>
+            </div>
+
+            <!-- Seção de Relatórios -->
+            <div class="report-section">
+                <div class="report-header">📊 Gerar Relatórios</div>
+                <div class="report-buttons">
+                    <button type="submit" name="export_format" value="pdf" class="btn btn-warning">
+                        📄 Exportar PDF
+                    </button>
+                    <button type="submit" name="export_format" value="csv" class="btn btn-success">
+                        📊 Exportar CSV
+                    </button>
+                    <button type="submit" name="export_format" value="excel" class="btn btn-info">
+                        📈 Exportar Excel
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Resumo estatístico -->
+    {% if usuarios_privilegios %}
+    <div class="stats-summary">
+        <div class="stats-item">📊 Total de Usuários: {{ total_usuarios }}</div>
+        <div class="stats-item">✅ Usuários Ativos: {{ usuarios_ativos }}</div>
+        <div class="stats-item">🔒 Usuários Bloqueados: {{ usuarios_bloqueados }}</div>
+        <div class="stats-item">⏰ Usuários Expirados: {{ usuarios_expirados }}</div>
+    </div>
+    {% endif %}
+
+    <!-- Lista de usuários -->
+    {% if usuarios_privilegios %}
+    <div id="usersList">
+        {% for usuario, dados in usuarios_privilegios.items() %}
+        <div class="usuario-card">
+            <div class="usuario-header">
+                <div class="usuario-name">
+                    {{ usuario }}
+                    <span class="user-type-badge
+                        {% if dados.user_type == 'system' %}user-system
+                        {% elif dados.user_type == 'common' %}user-common
+                        {% else %}user-custom{% endif %}">
+                        {% if dados.user_type == 'system' %}Sistema
+                        {% elif dados.user_type == 'common' %}Comum
+                        {% else %}Customizado{% endif %}
+                    </span>
+                </div>
+            </div>
+
+            <div class="usuario-info">
+                <div class="info-item">
+                    <div class="info-label">Status da Conta</div>
+                    <div class="info-value">
+                        <span class="status-{{ dados.account_status }}">{{ dados.account_status }}</span>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Data de Criação</div>
+                    <div class="info-value">
+                        {{ dados.created.strftime('%d/%m/%Y %H:%M:%S') if dados.created else 'N/A' }}
+                    </div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Última Troca de Senha</div>
+                    <div class="info-value">
+                        {% if dados.password_change_date %}
+                            <span class="password-date
+                                {% if dados.days_since_password and dados.days_since_password > 365 %}alert
+                                {% elif dados.days_since_password and dados.days_since_password > 180 %}warning{% endif %}">
+                                {{ dados.password_change_date.strftime('%d/%m/%Y %H:%M:%S') }}
+                                {% if dados.days_since_password is not none %}
+                                    <br><small>({{ dados.days_since_password }} dias atrás)</small>
+                                {% endif %}
+                            </span>
+                        {% else %}
+                            <span class="password-date">N/A</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Total de Privilégios</div>
+                    <div class="info-value">{{ dados.privileges|length }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Tablespace Padrão</div>
+                    <div class="info-value">{{ dados.default_tablespace or 'N/A' }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Profile</div>
+                    <div class="info-value">{{ dados.profile or 'N/A' }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Último Login</div>
+                    <div class="info-value">
+                        {{ dados.last_login.strftime('%d/%m/%Y %H:%M:%S') if dados.last_login else 'N/A' }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="privilegios-section">
+                <div class="privilegios-header">
+                    Privilégios ({{ dados.privileges|length }})
+                    {% if dados.privileges|length > 10 %}
+                    <span class="collapse-toggle" onclick="togglePrivileges('{{ usuario }}')">
+                        [mostrar menos]
+                    </span>
+                    {% endif %}
+                </div>
+                {% if dados.privileges %}
+                    <div class="privilegios-content" id="privs-{{ usuario }}">
+                        <ul class="privilegios-list">
+                            {% for privilegio in dados.privileges %}
+                                <li class="privilegio-item
+                                    {% if privilegio.startswith('SYS:') %}sys
+                                    {% elif privilegio.startswith('ROLE:') %}role
+                                    {% elif privilegio.startswith('TABLE:') or privilegio.startswith('TAB:') %}table
+                                    {% endif %}">{{ privilegio }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% else %}
+                    <div class="no-privilegios">Nenhum privilégio encontrado</div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="no-results">
+        {% if request.method == 'POST' %}
+            Nenhum usuário encontrado com os filtros aplicados.
+        {% else %}
+            Use os filtros acima para buscar usuários.
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    function togglePrivileges(usuario) {
+        const container = document.getElementById('privs-' + usuario);
+        const toggle = container.previousElementSibling.querySelector('.collapse-toggle');
+        container.classList.toggle('collapsed');
+        toggle.textContent = container.classList.contains('collapsed') ? '[mostrar mais]' : '[mostrar menos]';
+    }
+
+    function clearFilters() {
+        document.getElementById('filtro_usuario').value = '';
+        document.getElementById('filtro_status').value = '';
+    }
+
+    // Show loading indicator when form is submitted
+    document.getElementById('filterForm').addEventListener('submit', function() {
+        document.getElementById('loadingIndicator').style.display = 'inline-block';
+    });
+
+    // Auto-submit form when filters change (optional)
+    function setupAutoSubmit() {
+        const form = document.getElementById('filterForm');
+        const inputs = form.querySelectorAll('input, select');
+
+        inputs.forEach(input => {
+            input.addEventListener('change', function() {
+                // Optional: auto-submit after a short delay
+                // setTimeout(() => form.submit(), 500);
+            });
+        });
+    }
+
+    // Initialize auto-submit (uncomment if desired)
+    // setupAutoSubmit();
+</script>
+</body>
+</html>

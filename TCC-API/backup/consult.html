@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <title>Consultas Frequentes</title>
+</head>
+<body>
+    <h2>Operações DML Recentes (SELECT, INSERT, UPDATE, DELETE)</h2>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Usuário</th>
+                <th>Ação</th>
+                <th>Objeto</th>
+                <th>Data/Hora</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for linha in consultas %}
+            <tr>
+                <td>{{ linha[0] }}</td>
+                <td>{{ linha[1] }}</td>
+                <td>{{ linha[2] }}</td>
+                <td>{{ linha[3] }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<!-- templates/permissoes_usuarios.html -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Permissões dos Usuários</title>
+</head>
+<body>
+    <h2>Permissões dos Usuários</h2>
+    {% for usuario, privilegios in permissoes.items() %}
+        <h3>Usuário: {{ usuario }}</h3>
+        <ul>
+            {% for privilegio in privilegios %}
+                <li>{{ privilegio }}</li>
+            {% endfor %}
+        </ul>
+        <hr>
+    {% endfor %}
+</body>
+</html>

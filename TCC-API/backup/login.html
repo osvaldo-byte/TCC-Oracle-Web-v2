@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <title>Login • CEDSIF</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            box-sizing: border-box;
+        }
+        .logo {
+            max-width: 250px;
+            height: auto;
+            margin: 0 auto 25px auto;
+            display: block;
+        }
+        input {
+            display: block;
+            width: calc(100% - 20px);
+            padding: 12px 10px;
+            margin: 15px auto;
+            font-size: 1rem;
+            border: 1px solid #ced4da;
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+        input:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+        }
+        .buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        .btn, button[type="submit"] {
+            width: 100%;
+            padding: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            color: white;
+            background-color: #007bff;
+            border: none;
+            border-radius: 8px;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn:hover, button[type="submit"]:hover {
+            background-color: #0056b3;
+            transform: translateY(-2px);
+        }
+        .btn:active, button[type="submit"]:active {
+            transform: translateY(0);
+        }
+        .btn:disabled, button[type="submit"]:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .recover-link {
+            margin-top: 20px;
+            font-size: 0.95rem;
+        }
+        .recover-link a {
+            color: #007bff;
+            font-weight: bold;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        .recover-link a:hover {
+            text-decoration: underline;
+            color: #0056b3;
+        }
+
+        /* Alert styles */
+        .alert {
+            padding: 12px 16px;
+            margin: 15px 0;
+            border-radius: 8px;
+            font-size: 0.95rem;
+        }
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .alert-info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        /* Spinner animation */
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 8px;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (min-width: 768px) {
+            .buttons {
+                flex-direction: row;
+            }
+            .btn, button[type="submit"] {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Logo -->
+        <img src="static/CEDSIF-IP.png" alt="CEDSIF-IP" class="logo">
+
+        <!-- Área para mensagens -->
+        <div id="messageArea"></div>
+
+        <form method="POST" id="loginForm">
+            <input type="text" name="nuit" placeholder="NUIT" required>
+            <input type="password" name="senha" placeholder="SENHA" required>
+            <div class="buttons">
+                <!-- Link usa url_for para maior robustez -->
+                <a href="{{ url_for('cadastrar') }}" class="btn">CADASTRAR USUÁRIO</a>
+                <button type="submit" id="submitBtn">LOGAR</button>
+            </div>
+            <div class="recover-link">
+                <a href="#" id="recoverPasswordLink">Esqueceu a senha? Recuperar aqui</a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        function showAlert(message, type = 'info') {
+            const messageArea = document.getElementById('messageArea');
+            messageArea.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+
+            if (type === 'success') {
+                setTimeout(() => { messageArea.innerHTML = ''; }, 3000);
+            }
+        }
+
+        function clearAlerts() {
+            document.getElementById('messageArea').innerHTML = '';
+        }
+
+        function setLoading(isLoading) {
+            const submitBtn = document.getElementById('submitBtn');
+            if (isLoading) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span class="spinner"></span>Entrando...';
+            } else {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = 'LOGAR';
+            }
+        }
+
+        function validateNUIT(nuit) {
+            return /^\d{9}$/.test(nuit);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const loginForm = document.getElementById('loginForm');
+            const recoverPasswordLink = document.getElementById('recoverPasswordLink');
+
+            // Recover‑password placeholder
+            recoverPasswordLink.addEventListener('click', e => {
+                e.preventDefault();
+                showAlert('A funcionalidade de recuperação de senha está em desenvolvimento. Por favor, entre em contato com o administrador.', 'info');
+            });
+
+            // Submit do formulário de login
+            loginForm.addEventListener('submit', async e => {
+                e.preventDefault();
+                clearAlerts();
+
+                const nuit   = loginForm.nuit.value.trim();
+                const senha  = loginForm.senha.value.trim();
+
+                if (!nuit || !senha) {
+                    showAlert('Por favor, preencha todos os campos.', 'danger');
+                    return;
+                }
+                if (!validateNUIT(nuit)) {
+                    showAlert('NUIT deve conter exatamente 9 dígitos.', 'danger');
+                    return;
+                }
+                if (senha.length < 6) {
+                    showAlert('A senha deve ter pelo menos 6 caracteres.', 'danger');
+                    return;
+                }
+
+                setLoading(true);
+                try {
+                    const formData = new FormData(loginForm);
+                    const response = await fetch(window.location.href, { method: 'POST', body: formData });
+                    const result   = await response.text();
+
+                    if (response.ok) {
+                        if (result.includes('<!DOCTYPE html>')) {
+                            showAlert('Login realizado com sucesso! Redirecionando...', 'success');
+                            setTimeout(() => { document.open(); document.write(result); document.close(); }, 1000);
+                        } else {
+                            try {
+                                const json = JSON.parse(result);
+                                if (json.success) {
+                                    showAlert('Login realizado com sucesso!', 'success');
+                                    if (json.redirect) setTimeout(() => { window.location.href = json.redirect; }, 1000);
+                                } else {
+                                    showAlert(json.message || 'Erro no login', 'danger');
+                                }
+                            } catch (_) {
+                                showAlert('Login realizado com sucesso!', 'success');
+                            }
+                        }
+                    } else {
+                        showAlert('Erro de conexão. Tente novamente.', 'danger');
+                    }
+                } catch (err) {
+                    console.error('Erro no login:', err);
+                    showAlert('Erro de conexão. Verifique sua internet e tente novamente.', 'danger');
+                } finally {
+                    setLoading(false);
+                }
+            });
+
+            // Limpa alertas ao focar inputs e permite apenas 9 dígitos no NUIT
+            const nuitInput = loginForm.nuit;
+            nuitInput.addEventListener('input', function () {
+                this.value = this.value.replace(/\D/g, '').slice(0, 9);
+            });
+            document.querySelectorAll('input').forEach(inp => inp.addEventListener('focus', clearAlerts));
+        });
+    </script>
+</body>
+</html>

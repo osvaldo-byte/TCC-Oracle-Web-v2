@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <title>Análise de Audit Files</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        h1 { color: #333; }
+        .file-list a { margin-right: 10px; text-decoration: none; color: #0066cc; }
+        .file-list a:hover { text-decoration: underline; }
+        .erro { color: red; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <h1>Análise de Audit Files</h1>
+    <h3>Diretório de Audit Files: {{ audit_dir }}</h3>
+
+    {% if erro %}
+        <p class="erro">{{ erro }}</p>
+    {% endif %}
+
+    {% if files %}
+        <div class="file-list">
+            <strong>Arquivos disponíveis:</strong>
+            <ul>
+            {% for f in files %}
+                <li><a href="{{ url_for('ler_audit_file') }}?file={{ f }}">{{ f }}</a></li>
+            {% endfor %}
+            </ul>
+        </div>
+    {% else %}
+        <p>Nenhum audit file encontrado.</p>
+    {% endif %}
+</body>
+</html>
+
+
+
+
+
+<!--<!DOCTYPE html>-->
+<!--<html lang="pt">-->
+<!--<head>-->
+<!--    <meta charset="UTF-8">-->
+<!--    <title>Audit Files</title>-->
+<!--</head>-->
+<!--<body>-->
+<!--    <h1>Audit Files no diretório: {{ audit_dir }}</h1>-->
+<!--    {% if files %}-->
+<!--        <ul>-->
+<!--        {% for f in files %}-->
+<!--            <li><a href="{{ url_for('ler_audit_file') }}?file={{ f }}">{{ f }}</a></li>-->
+<!--        {% endfor %}-->
+<!--        </ul>-->
+<!--    {% else %}-->
+<!--        <p>Nenhum arquivo .aud encontrado.</p>-->
+<!--    {% endif %}-->
+<!--</body>-->
+<!--</html>-->

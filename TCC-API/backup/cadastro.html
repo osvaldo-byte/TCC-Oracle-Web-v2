@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <title>Cadastro de Usuário</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+
+        body {
+        background-color: #d3d3d3; /* fundo cinza claro */
+        }
+        .form-container {
+            width: 500px;
+            margin: 20px auto;
+            padding: 25px;
+            border: 1px solid #ccc;
+            border-radius: 12px;
+            background-color: #ece4e4;
+        }
+
+        input, select, button {
+            display: block;
+            width: 100%;
+            margin-top: 10px;
+            padding: 10px;
+            font-size: 1rem;
+        }
+
+        .form-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .form-actions-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .form-actions-buttons button {
+            flex: 1;
+        }
+
+        .btn-sair {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+            display: block;
+            margin-top: 10px;
+            transition: background-color 0.3s;
+        }
+
+        .btn-sair:hover {
+            background-color: #c82333;
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .back-link a {
+            text-decoration: none;
+            color: #007bff;
+            font-weight: bold;
+        }
+
+        .back-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h2>Cadastrar Novo Usuário</h2>
+        <form method="POST" action="/cadastrar">
+            <input type="text" name="nuit" placeholder="NUIT" required>
+            <input type="text" name="nome" placeholder="Nome" required>
+            <input type="text" name="apelido" placeholder="Apelido" required>
+            <input type="number" name="idade" placeholder="Idade" required>
+            <select name="nacionalidade" required>
+                <option value="">Selecione um país</option>
+                <option value="Angola">Angola</option>
+                <option value="Brasil">Brasil</option>
+                <option value="Cabo Verde">Cabo Verde</option>
+                <option value="Guiné-Bissau">Guiné-Bissau</option>
+                <option value="Moçambique">Moçambique</option>
+                <option value="Portugal">Portugal</option>
+                <option value="São Tomé e Príncipe">São Tomé e Príncipe</option>
+                <option value="Timor-Leste">Timor-Leste</option>
+                <option value="Estados Unidos">Estados Unidos</option>
+                <option value="Canadá">Canadá</option>
+                <option value="França">França</option>
+                <option value="Reino Unido">Reino Unido</option>
+                <option value="Alemanha">Alemanha</option>
+                <option value="China">China</option>
+                <option value="Índia">Índia</option>
+                <option value="Japão">Japão</option>
+                <option value="África do Sul">África do Sul</option>
+            </select>
+            <input type="text" name="proviniencia" placeholder="Proviniência" required>
+            <input type="text" name="cargo" placeholder="Cargo ou Status" required>
+            <input type="password" name="senha" placeholder="Senha" required>
+
+            <div class="form-actions">
+                <div class="form-actions-buttons">
+                    <button type="submit">Submeter</button>
+                    <button type="reset">Cancelar</button>
+                </div>
+
+                <!-- Botão Sair -->
+                <a href="{{ url_for('login') }}" class="btn-sair">Sair</a>
+            </div>
+        </form>
+    </div>
+</body>
+</html>
